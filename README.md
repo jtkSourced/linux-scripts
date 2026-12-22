@@ -32,6 +32,51 @@ DISK_WARN=80 TEMP_CRIT=90 ./monitor/healthcheck.sh
 
 Available: `DISK_WARN` (85), `DISK_CRIT` (95), `MEM_WARN` (90), `SWAP_WARN` (50), `LOAD_FACTOR` (1.5), `TEMP_WARN` (80), `TEMP_CRIT` (95).
 
+## Git and GitHub commands
+
+Use `git` to commit and push, and `gh` for GitHub itself (login, repositories, pull requests).
+
+Log in once:
+
+```sh
+gh auth login
+gh auth setup-git
+gh auth status
+```
+
+Commit and push:
+
+```sh
+git status
+git diff
+git add <files>
+git commit -m "Describe the change"
+git push
+```
+
+Create a private GitHub repository from this folder and push (only if it has no remote yet; commit first):
+
+```sh
+gh repo create linux-scripts --private --source=. --push
+```
+
+Open a pull request and merge it:
+
+```sh
+git switch -c my-change
+git add <files>
+git commit -m "Describe the change"
+git push -u origin my-change
+gh pr create --fill
+gh pr merge --squash --delete-branch   # merges into main
+```
+
+Open the repository in a browser:
+
+```sh
+gh repo view --web
+```
+
 ## Requirements
 
 - bash

@@ -1,7 +1,9 @@
-#!/usr/bin/env bash
+#!/bin/bash
+# Absolute shebang and fixed PATH: a dead data mount on PATH must not break this script.
 # Clear the NTFS dirty flag and remount read-write for data1 and data2.
 # Note: ntfsfix does NOT repair corrupted MFT records; run chkdsk in Windows for that.
 set -uo pipefail
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
 # mountpoint:device
 VOLUMES=(
@@ -19,7 +21,8 @@ for v in "${VOLUMES[@]}"; do
   DEV=${v##*:}
   echo "=== $MNT ($DEV) ==="
 
-  if mountpoint -q "$MNT"; then
+  # findmnt reads the mount table, so it also sees a mount whose driver has died.
+  if findmnt -rn --mountpoint "$MNT" >/dev/null; then
     echo "==> Unmounting"
     if ! umount "$MNT"; then
       echo "Unmount failed; something is using it:" >&2
@@ -36,7 +39,9 @@ for v in "${VOLUMES[@]}"; do
   fi
 
   echo "==> Mounting"
-  if ! mount "$MNT"; then
+  # Mount through systemd so the ntfs-3g process is not in your login session,
+  # where it would be killed at logout.
+  if ! systemctl start "$(systemd-escape -p --suffix=mount "$MNT")"; then
     echo "Mount failed for $MNT" >&2
     rc=1
     continue
